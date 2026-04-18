@@ -1,0 +1,18 @@
+# PDFs — não versionados (muito grandes)
+files/
+
+# Gerado localmente pelo generate_covers.py
+# Descomente a linha abaixo se não quiser versionar as capas
+# covers/
+
+# Logs e arquivos internos
+download_log.txt
+skills-lock.json
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Agentes e skills locais
+.agents/
