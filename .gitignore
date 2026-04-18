@@ -1,5 +1,5 @@
 # PDFs — não versionados (muito grandes)
-files/
+# files/
 
 # Gerado localmente pelo generate_covers.py
 # Descomente a linha abaixo se não quiser versionar as capas
