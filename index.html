@@ -431,7 +431,7 @@
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       border-top: 1px solid var(--border);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) 4px;
+      padding: 6px 4px calc(16px + env(safe-area-inset-bottom)) 4px;
       box-shadow: 0 -8px 28px rgba(0,0,0,0.45);
     }
 
@@ -501,7 +501,7 @@
     }
 
     /* Keep content above nav (FAB rises 20px above bar) */
-    body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+    body { padding-bottom: calc(94px + env(safe-area-inset-bottom)); }
 
     /* ── INSTALL SHEET (iOS fallback) ── */
     .sheet-backdrop {
