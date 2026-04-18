@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Invencível">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a1a1a"/>
+      <stop offset="1" stop-color="#050505"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="55%" r="55%">
+      <stop offset="0" stop-color="#ff4a2e" stop-opacity="0.9"/>
+      <stop offset="0.55" stop-color="#e8311a" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#e8311a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" ry="96" fill="url(#bg)"/>
+  <circle cx="256" cy="282" r="220" fill="url(#glow)"/>
+  <path d="M168 96 H344 V176 H298 V336 H344 V416 H168 V336 H214 V176 H168 Z"
+        fill="#e8311a" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+</svg>

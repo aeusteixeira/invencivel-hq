@@ -1,0 +1,29 @@
+{
+  "name": "Invencível — Biblioteca de HQs",
+  "short_name": "Invencível",
+  "description": "Biblioteca pessoal das HQs do Invencível com leitor integrado e rastreamento de progresso.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "/invencivel/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "categories": ["entertainment", "books"],
+  "icons": [
+    { "src": "icon.svg",        "sizes": "any",       "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-maskable.svg","sizes": "any",      "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Continuar lendo",
+      "short_name": "Continuar",
+      "description": "Retomar a edição atual",
+      "url": "./index.html?action=continue",
+      "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}

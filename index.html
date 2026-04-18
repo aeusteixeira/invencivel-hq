@@ -13,6 +13,15 @@
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#080808" />
 
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Invencível" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
   <!-- Structured data -->
   <script type="application/ld+json">
   {
@@ -412,6 +421,138 @@
 
     .empty-icon { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.4; }
     .empty-text { font-size: 0.9rem; }
+
+    /* ── BOTTOM NAVBAR (mobile-first, thumb-reach) ── */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      align-items: end;
+      background: rgba(8,8,8,0.92);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-top: 1px solid var(--border);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) 4px;
+      box-shadow: 0 -8px 28px rgba(0,0,0,0.45);
+    }
+
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 8px 4px; min-height: 56px;
+      background: none; border: none; border-radius: 10px;
+      color: var(--muted); font-family: var(--font-ui);
+      font-size: 0.66rem; font-weight: 600; letter-spacing: 0.04em;
+      cursor: pointer; text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: color 0.15s, background 0.15s, transform 0.12s;
+      position: relative;
+    }
+
+    .nav-item:hover           { color: var(--text); background: rgba(255,255,255,0.04); }
+    .nav-item:active          { transform: scale(0.94); }
+    .nav-item:focus-visible   { outline-offset: -2px; }
+    .nav-item[disabled],
+    .nav-item[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+
+    .nav-item .nav-icon {
+      width: 26px; height: 26px;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .nav-item .nav-icon svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    .nav-item.accent        { color: var(--red); }
+    .nav-item.accent:hover  { color: #fff; background: rgba(232,49,26,0.15); }
+
+    /* "Continuar" FAB-style center item — raised and prominent */
+    .nav-item.fab {
+      margin-top: -20px;
+      min-height: 72px;
+      background: var(--red);
+      color: #fff;
+      border-radius: 50%;
+      width: 62px; height: 62px; justify-self: center;
+      box-shadow: 0 8px 22px rgba(232,49,26,0.45), 0 0 0 4px var(--bg);
+      gap: 0;
+      font-size: 0;
+      transition: transform 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .nav-item.fab .nav-icon { width: 30px; height: 30px; }
+    .nav-item.fab .nav-icon svg { width: 28px; height: 28px; }
+    .nav-item.fab:hover   { background: #ff4a2e; transform: translateY(-2px); color: #fff; }
+    .nav-item.fab:active  { transform: scale(0.92); }
+    .nav-item.fab[aria-disabled="true"] {
+      background: var(--s3); color: var(--muted);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5), 0 0 0 4px var(--bg);
+      opacity: 1;
+    }
+    .nav-item.fab .fab-label {
+      position: absolute; bottom: -14px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.62rem; font-weight: 700;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--red); white-space: nowrap;
+    }
+    .nav-item.fab[aria-disabled="true"] .fab-label { color: var(--muted); }
+
+    .nav-item .nav-dot {
+      position: absolute; top: 8px; right: 20px;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--red); box-shadow: 0 0 8px var(--red-glow);
+    }
+
+    /* Keep content above nav (FAB rises 20px above bar) */
+    body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+    /* ── INSTALL SHEET (iOS fallback) ── */
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,0.66);
+      display: none; align-items: flex-end; justify-content: center;
+      animation: fadeBg 0.18s ease;
+    }
+    .sheet-backdrop.open { display: flex; }
+
+    @keyframes fadeBg { from { opacity: 0; } to { opacity: 1; } }
+
+    .sheet {
+      width: 100%; max-width: 480px;
+      background: var(--s2);
+      border-top-left-radius: 18px; border-top-right-radius: 18px;
+      border: 1px solid var(--border); border-bottom: none;
+      padding: 14px 22px calc(22px + env(safe-area-inset-bottom));
+      animation: slideUp 0.25s cubic-bezier(.4,0,.2,1);
+    }
+
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .sheet-grip {
+      width: 40px; height: 4px; background: var(--s3); border-radius: 99px;
+      margin: 0 auto 14px;
+    }
+
+    .sheet h2 {
+      font-family: var(--font-hq); font-size: 1.4rem; letter-spacing: 0.08em;
+      color: var(--red); margin-bottom: 6px;
+    }
+    .sheet p { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; line-height: 1.45; }
+
+    .sheet ol { padding-left: 20px; color: var(--text); font-size: 0.88rem; line-height: 1.7; }
+    .sheet ol li { margin-bottom: 4px; }
+    .sheet kbd {
+      background: var(--s3); border: 1px solid var(--border);
+      padding: 1px 7px; border-radius: 5px; font-size: 0.78rem;
+      font-family: var(--font-ui); color: var(--text);
+    }
+
+    .sheet-actions { display: flex; gap: 10px; margin-top: 16px; }
+    .sheet-btn {
+      flex: 1; min-height: 44px;
+      background: var(--s3); border: 1px solid var(--border);
+      color: var(--text); border-radius: 10px;
+      font-family: var(--font-ui); font-size: 0.88rem; font-weight: 600;
+      cursor: pointer;
+    }
+    .sheet-btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
   </style>
 </head>
 <body>
@@ -476,6 +617,74 @@
 
 <!-- Toast — aria-live region announces changes to screen readers -->
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- BOTTOM NAVBAR (mobile-first) -->
+<nav class="bottom-nav" role="navigation" aria-label="Navegação principal">
+  <button class="nav-item" id="nav-home" aria-label="Ir para o topo">
+    <span class="nav-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10.5V20h4v-5h6v5h4v-9.5"/></svg>
+    </span>
+    <span>Início</span>
+  </button>
+  <button class="nav-item" id="nav-about" aria-label="Sobre este projeto" aria-haspopup="dialog">
+    <span class="nav-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r="0.9" fill="currentColor" stroke="none"/></svg>
+    </span>
+    <span>Sobre</span>
+  </button>
+  <a class="nav-item fab" id="nav-continue" href="#" aria-label="Continuar leitura">
+    <span class="nav-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="currentColor"/></svg>
+    </span>
+    <span class="fab-label">Continuar</span>
+  </a>
+  <button class="nav-item" id="nav-random" aria-label="Abrir edição aleatória não lida">
+    <span class="nav-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.1" fill="currentColor"/><circle cx="15" cy="15" r="1.1" fill="currentColor"/><circle cx="15" cy="9" r="1.1" fill="currentColor"/><circle cx="9" cy="15" r="1.1" fill="currentColor"/><circle cx="12" cy="12" r="1.1" fill="currentColor"/></svg>
+    </span>
+    <span>Aleatório</span>
+  </button>
+  <button class="nav-item" id="nav-install" aria-label="Instalar app">
+    <span class="nav-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+    </span>
+    <span id="nav-install-label">Instalar</span>
+  </button>
+</nav>
+
+<!-- About sheet -->
+<div class="sheet-backdrop" id="about-sheet" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
+  <div class="sheet">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <h2 id="about-title">Sobre o projeto</h2>
+    <p>Olá! Sou o Matheus. Criei este site porque virei fã de Invencível e quis ler a HQ inteira — então organizei as 145 edições numa biblioteca pessoal com leitor integrado, progresso e a cara certa pra maratonar no celular.</p>
+    <p>Tudo roda no navegador: sem login, sem servidor, sem analytics. Seu progresso fica salvo localmente no próprio dispositivo. É um projeto pessoal, feito com carinho pra quem também ama a série.</p>
+    <p style="color:var(--text);font-size:0.8rem;margin-top:2px">
+      <strong style="color:var(--red)">Kirkman, Walker e Ottley mandaram muito.</strong> Nada como ler HQ em sequência até o fim.
+    </p>
+    <div class="sheet-actions">
+      <button class="sheet-btn primary" id="about-close">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Install sheet (iOS fallback / already-installed info) -->
+<div class="sheet-backdrop" id="install-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+  <div class="sheet">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <h2 id="sheet-title">Instalar Invencível</h2>
+    <p id="sheet-body">Adicione à tela de início para abrir como um app, com atalhos e experiência em tela cheia.</p>
+    <ol id="sheet-steps" hidden>
+      <li>Toque no botão <strong>Compartilhar</strong> <kbd>⎋</kbd> do navegador.</li>
+      <li>Role e escolha <strong>Adicionar à Tela de Início</strong>.</li>
+      <li>Confirme em <strong>Adicionar</strong>.</li>
+    </ol>
+    <div class="sheet-actions">
+      <button class="sheet-btn" id="sheet-close">Fechar</button>
+      <button class="sheet-btn primary" id="sheet-confirm" hidden>Instalar</button>
+    </div>
+  </div>
+</div>
 
 <script>
   const ISSUES = [0,1,2,3,4,5,6,7,8,9,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144];
@@ -730,6 +939,186 @@
   updateContinue();
   render();
   requestAnimationFrame(updateFilterIndicator);
+
+  // ── Bottom nav actions ──────────────────────────────────────────────────
+  const navHome     = document.getElementById('nav-home');
+  const navContinue = document.getElementById('nav-continue');
+  const navRandom   = document.getElementById('nav-random');
+  const navInstall  = document.getElementById('nav-install');
+  const navInstallLabel = document.getElementById('nav-install-label');
+
+  navHome.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  function refreshContinueNav() {
+    const next = getNextUnread();
+    if (next === null) {
+      navContinue.setAttribute('aria-disabled', 'true');
+      navContinue.removeAttribute('href');
+    } else {
+      navContinue.removeAttribute('aria-disabled');
+      navContinue.href = `reader.html?n=${pad(next)}`;
+    }
+  }
+  refreshContinueNav();
+
+  navContinue.addEventListener('click', e => {
+    const next = getNextUnread();
+    if (next === null) { e.preventDefault(); showToast('Todas lidas! 🎉'); return; }
+    setLastRead(next);
+  });
+
+  navRandom.addEventListener('click', () => {
+    const pool = ISSUES.filter(n => !readSet.has(n));
+    if (pool.length === 0) { showToast('Nenhuma edição não lida'); return; }
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    setLastRead(pick);
+    location.href = `reader.html?n=${pad(pick)}`;
+  });
+
+  // Re-hook render/updateContinue so nav stays in sync
+  const origRender = render;
+  // eslint-disable-next-line no-func-assign
+  render = function () { origRender(); refreshContinueNav(); };
+  const origUpdateContinue = updateContinue;
+  // eslint-disable-next-line no-func-assign
+  updateContinue = function () { origUpdateContinue(); refreshContinueNav(); };
+
+  // ── PWA: Service worker + install prompt ────────────────────────────────
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => { /* non-fatal */ });
+    });
+  }
+
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                       window.navigator.standalone === true;
+
+  let deferredInstall = null;
+
+  function markInstalled() {
+    navInstallLabel.textContent = 'Instalado';
+    navInstall.setAttribute('aria-disabled', 'true');
+    navInstall.setAttribute('aria-label', 'App já instalado');
+  }
+
+  if (isStandalone) markInstalled();
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstall = e;
+    navInstall.classList.add('accent');
+    const dot = document.createElement('span');
+    dot.className = 'nav-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    if (!navInstall.querySelector('.nav-dot')) navInstall.appendChild(dot);
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstall = null;
+    markInstalled();
+    const dot = navInstall.querySelector('.nav-dot');
+    if (dot) dot.remove();
+    showToast('Instalado! Abra pelo ícone na tela inicial.');
+  });
+
+  // ── Install sheet ───────────────────────────────────────────────────────
+  const sheet        = document.getElementById('install-sheet');
+  const sheetTitle   = document.getElementById('sheet-title');
+  const sheetBody    = document.getElementById('sheet-body');
+  const sheetSteps   = document.getElementById('sheet-steps');
+  const sheetClose   = document.getElementById('sheet-close');
+  const sheetConfirm = document.getElementById('sheet-confirm');
+
+  function openSheet({ title, body, showSteps, showConfirm }) {
+    sheetTitle.textContent = title;
+    sheetBody.textContent  = body;
+    sheetSteps.hidden      = !showSteps;
+    sheetConfirm.hidden    = !showConfirm;
+    sheet.hidden = false;
+    sheet.classList.add('open');
+  }
+
+  function closeSheet() {
+    sheet.classList.remove('open');
+    sheet.hidden = true;
+  }
+
+  sheetClose.addEventListener('click', closeSheet);
+  sheet.addEventListener('click', e => { if (e.target === sheet) closeSheet(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet(); });
+
+  navInstall.addEventListener('click', async () => {
+    if (isStandalone) {
+      showToast('App já instalado');
+      return;
+    }
+    if (deferredInstall) {
+      try {
+        deferredInstall.prompt();
+        const { outcome } = await deferredInstall.userChoice;
+        if (outcome === 'accepted') markInstalled();
+      } catch { /* user gesture lost, fall through */ }
+      deferredInstall = null;
+      return;
+    }
+    if (isIOS) {
+      openSheet({
+        title: 'Instalar no iPhone',
+        body:  'Para abrir como app, adicione à tela de início pelo Safari:',
+        showSteps:   true,
+        showConfirm: false
+      });
+      return;
+    }
+    openSheet({
+      title: 'Instalar Invencível',
+      body:  'Seu navegador ainda não ofereceu a instalação. Tente abrir pelo menu do navegador → "Instalar app" ou "Adicionar à tela inicial".',
+      showSteps:   false,
+      showConfirm: false
+    });
+  });
+
+  sheetConfirm.addEventListener('click', async () => {
+    if (deferredInstall) {
+      deferredInstall.prompt();
+      await deferredInstall.userChoice;
+      deferredInstall = null;
+    }
+    closeSheet();
+  });
+
+  // ── About sheet ─────────────────────────────────────────────────────────
+  const aboutSheet = document.getElementById('about-sheet');
+  const aboutBtn   = document.getElementById('nav-about');
+  const aboutClose = document.getElementById('about-close');
+
+  function openAbout() {
+    aboutSheet.hidden = false;
+    aboutSheet.classList.add('open');
+    aboutClose.focus({ preventScroll: true });
+  }
+  function closeAbout() {
+    aboutSheet.classList.remove('open');
+    aboutSheet.hidden = true;
+    aboutBtn.focus({ preventScroll: true });
+  }
+
+  aboutBtn.addEventListener('click', openAbout);
+  aboutClose.addEventListener('click', closeAbout);
+  aboutSheet.addEventListener('click', e => { if (e.target === aboutSheet) closeAbout(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && aboutSheet.classList.contains('open')) closeAbout(); });
+
+  // ── Shortcut: ?action=continue from PWA shortcuts ───────────────────────
+  if (new URLSearchParams(location.search).get('action') === 'continue') {
+    const next = getNextUnread();
+    if (next !== null) {
+      setLastRead(next);
+      location.replace(`reader.html?n=${pad(next)}`);
+    }
+  }
 </script>
 </body>
 </html>

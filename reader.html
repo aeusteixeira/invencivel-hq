@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Invencível — Leitor</title>
   <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#000000" />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Invencível" />
+  <meta name="mobile-web-app-capable" content="yes" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -135,6 +145,16 @@
 
     .tb-btn:active { background: rgba(255,255,255,0.08); }
     .tb-btn.read   { color: #5cb85c; }
+
+    .tb-btn.icon {
+      width: 44px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .tb-btn.icon svg {
+      width: 22px; height: 22px;
+      stroke: currentColor; fill: none; stroke-width: 1.8;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
 
     #tb-title {
       flex: 1; text-align: center;
@@ -290,6 +310,14 @@
 <header id="topbar" role="banner">
   <button class="tb-btn" id="btn-back" aria-label="Voltar à biblioteca">‹ Biblioteca</button>
   <div id="tb-title" role="heading" aria-level="1">—</div>
+  <button class="tb-btn icon" id="btn-fs" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia (F)">
+    <svg id="fs-icon-enter" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/>
+    </svg>
+    <svg id="fs-icon-exit" viewBox="0 0 24 24" aria-hidden="true" style="display:none">
+      <path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/>
+    </svg>
+  </button>
   <button class="tb-btn" id="btn-read" aria-pressed="false" aria-label="Marcar edição como lida">○ Marcar</button>
 </header>
 
@@ -550,7 +578,70 @@ document.addEventListener('touchend', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown')  snapTo(+1);
   if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')    snapTo(-1);
+  if (e.key === 'f' || e.key === 'F')                   toggleFullscreen();
+  if (e.key === 'Escape' && isFullscreen())             exitFullscreen();
   showUI();
+});
+
+// ── Fullscreen ─────────────────────────────────────────────────────────────
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+function enterFullscreen() {
+  const el = document.documentElement;
+  const fn = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!fn) { showFsFallback(); return; }
+  try { fn.call(el, { navigationUI: 'hide' }); }
+  catch { showFsFallback(); }
+}
+
+function exitFullscreen() {
+  const fn = document.exitFullscreen || document.webkitExitFullscreen;
+  if (fn) fn.call(document);
+}
+
+function toggleFullscreen() {
+  isFullscreen() ? exitFullscreen() : enterFullscreen();
+}
+
+function refreshFsBtn() {
+  const btn  = document.getElementById('btn-fs');
+  const on   = isFullscreen();
+  document.getElementById('fs-icon-enter').style.display = on ? 'none' : '';
+  document.getElementById('fs-icon-exit').style.display  = on ? '' : 'none';
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.setAttribute('aria-label', on ? 'Sair da tela cheia' : 'Tela cheia');
+  btn.title = on ? 'Sair da tela cheia (F)' : 'Tela cheia (F)';
+}
+
+function showFsFallback() {
+  // iOS Safari blocks element fullscreen — fall back to hiding the chrome via UI hide.
+  hideUI();
+  document.getElementById('loader-text'); // noop keeps linter happy
+  const t = document.createElement('div');
+  t.textContent = 'Tela cheia não suportada neste navegador. Tente adicionar à tela inicial.';
+  Object.assign(t.style, {
+    position: 'fixed', left: '50%', bottom: '24px', transform: 'translateX(-50%)',
+    background: 'rgba(20,20,20,0.95)', color: '#f0f0f0', padding: '10px 18px',
+    borderRadius: '99px', fontSize: '0.78rem', zIndex: 200, maxWidth: '88vw',
+    textAlign: 'center', border: '1px solid #2a2a2a',
+    boxShadow: '0 4px 20px rgba(0,0,0,0.55)'
+  });
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+document.addEventListener('fullscreenchange',       refreshFsBtn);
+document.addEventListener('webkitfullscreenchange', refreshFsBtn);
+document.getElementById('btn-fs').addEventListener('click', () => { toggleFullscreen(); showUI(); });
+
+// Desktop: mouse click on page toggles UI (touch is handled by touchend above).
+document.addEventListener('pointerup', e => {
+  if (e.pointerType !== 'mouse') return;
+  const t = e.target;
+  if (t && t.closest && t.closest('button, a, input, #topbar, #bottombar, #end-overlay')) return;
+  toggleUI();
 });
 
 // ── Resize ─────────────────────────────────────────────────────────────────
@@ -694,6 +785,13 @@ function scheduleHideUI() {
 }
 
 init();
+
+// ── PWA: register service worker ──────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* non-fatal */ });
+  });
+}
 </script>
 </body>
 </html>
